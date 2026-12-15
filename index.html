@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>论文进度 · Binghong Li</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到论文清单</a>
+  <header class="topbar"><div class="topbar-inner">
+    <span class="product-name">论文追踪</span>
+    <span class="brand">Binghong Li</span>
+    <div class="header-actions"><button id="copy-link" class="text-button" disabled>复制个人链接</button><button id="manage" class="outline-button" disabled>管理数据</button></div>
+  </div></header>
+  <main id="main" class="page">
+    <section class="intro" aria-labelledby="page-title"><div><h1 id="page-title">论文进度</h1><p>在审投稿与官方追踪入口，一处查看。</p></div><p id="total" class="total"></p></section>
+    <section id="locked" class="locked" aria-labelledby="unlock-title">
+      <h2 id="unlock-title">打开个人清单</h2>
+      <p id="unlock-message">请使用你的完整个人链接打开，或在下方粘贴链接。</p>
+      <form id="unlock-form"><label for="unlock-input">个人链接或访问密钥</label><div class="unlock-row"><input id="unlock-input" type="password" autocomplete="off" spellcheck="false" required><button class="solid-button" type="submit">打开清单</button></div><p id="unlock-error" class="form-error" role="alert"></p></form>
+      <p class="small muted">个人链接可打开你的稿件信息，请保存到自己的书签。</p>
+    </section>
+    <div id="workspace" hidden>
+      <section class="summary" aria-label="在审情况"><div class="summary-counts"><span><strong id="external-count">0 篇</strong> 外审中</span><span><strong id="other-count">0 篇</strong> 其他处理中</span></div><span id="verified-through" class="verified"></span></section>
+      <div class="toolbar"><div class="tabs" role="tablist" aria-label="筛选审稿阶段"><button role="tab" id="tab-all" aria-selected="true" aria-controls="paper-panel" data-filter="all">全部在审 <span>0</span></button><button role="tab" id="tab-review" aria-selected="false" aria-controls="paper-panel" tabindex="-1" data-filter="under_review">外审中 <span>0</span></button><button role="tab" id="tab-other" aria-selected="false" aria-controls="paper-panel" tabindex="-1" data-filter="other">其他处理中 <span>0</span></button></div><label class="search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" aria-label="搜索期刊、标题或稿号" placeholder="搜索期刊、标题或稿号"></label></div>
+      <section id="paper-panel" role="tabpanel" aria-labelledby="tab-all"><table><caption class="sr-only">在审论文及官方追踪入口</caption><thead><tr><th scope="col">期刊 / 论文</th><th scope="col">当前状态</th><th scope="col">最近确认</th><th scope="col">追踪入口</th></tr></thead><tbody id="papers"></tbody></table><p id="empty" class="empty" hidden>没有匹配的在审论文。<button id="clear-search" class="text-button">清除筛选</button></p></section>
+      <p class="source-note">状态依据期刊邮件记录；实时进度以官方页面为准。</p>
+    </div>
+    <footer>个人审稿工作台</footer>
+  </main>
+  <dialog id="details-dialog" aria-labelledby="details-title"><div class="dialog-heading"><h2 id="details-title">稿件详情</h2><button type="button" class="icon-button close-dialog" aria-label="关闭详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div id="details-content"></div></dialog>
+  <dialog id="manage-dialog" aria-labelledby="manage-title"><div class="dialog-heading"><h2 id="manage-title">管理在审清单</h2><button type="button" class="icon-button close-dialog" aria-label="关闭管理"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><p class="muted small">修改保存在当前浏览器。导出加密备份后，可在其他设备导入。</p><div class="manage-actions"><button id="add" class="solid-button">新增在审论文</button><button id="export" class="outline-button">导出加密备份</button><button id="import" class="outline-button">导入备份</button><input id="import-file" type="file" accept="application/json,.json" hidden></div><div id="manage-list"></div><p class="small muted">此处只管理仍在审理的投稿。收到拒稿、录用或撤稿确认后，使用“移出清单”。</p></dialog>
+  <dialog id="edit-dialog" aria-labelledby="edit-title"><div class="dialog-heading"><h2 id="edit-title">更新稿件</h2><button type="button" class="icon-button close-dialog" aria-label="关闭编辑"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><form id="edit-form"><label>期刊<input name="journal" required maxlength="200"></label><label>论文完整标题<input name="title" required maxlength="600"></label><label>稿号<input name="manuscript" maxlength="150"></label><div class="form-grid"><label>当前阶段<select name="status" required><option value="under_review">Under Review · 外审中</option><option value="with_editor">With Editor · 编辑处理中</option><option value="submitted">Submission Received · 已收到投稿</option><option value="revision_submitted">Revision Submitted · 修订稿已提交</option><option value="review_complete">Reviews Completed · 报告已完成</option><option value="decision_pending">Decision in Process · 等待决定</option><option value="revision_requested">Revision Requested · 等待修订</option></select></label><label>确认日期<input name="confirmedAt" type="date" required></label></div><label>进度说明<input name="note" required maxlength="300"></label><label>官方追踪链接<input name="trackingUrl" type="url" required placeholder="https://…" maxlength="2000"></label><label class="checkbox-label"><input name="loginRequired" type="checkbox"> 官方入口需要登录</label><p id="edit-error" class="form-error" role="alert"></p><div class="form-footer"><button type="button" id="edit-cancel" class="text-button">取消</button><button class="solid-button" type="submit">保存修改</button></div></form></dialog>
+  <dialog id="copy-dialog" aria-labelledby="copy-title"><div class="dialog-heading"><h2 id="copy-title">个人访问链接</h2><button class="icon-button close-dialog" aria-label="关闭链接"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><p>复制下方完整链接，保存到自己的书签。</p><input id="copy-value" readonly aria-label="完整个人链接"></dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <noscript>请启用 JavaScript，以解密和显示个人论文清单。</noscript>
+</body>
+</html>
